@@ -1,0 +1,6 @@
+{
+  "name": "Ngoni",
+  "description": "Ngoni — Programu ya video fupi za kijamii kwa kuunda, kutazama, na kushiriki vipaji.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

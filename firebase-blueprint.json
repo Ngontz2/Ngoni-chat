@@ -1,0 +1,127 @@
+{
+  "entities": {
+    "CreatorProfile": {
+      "title": "CreatorProfile",
+      "description": "Public Ngoni creator profile without PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the creator" },
+        "username": { "type": "string", "description": "Unique handle (3-20 lowercase chars)" },
+        "displayName": { "type": "string", "description": "Public display name (1-30 chars)" },
+        "bio": { "type": "string", "description": "Short creator bio (0-120 chars)" },
+        "avatarColorHex": { "type": "string", "description": "Hex color for avatar badge" },
+        "avatarUri": { "type": "string", "description": "Optional local URI for profile photo" },
+        "visibility": { "type": "string", "enum": ["public"], "description": "Visibility scope" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["userId", "username", "displayName", "bio", "avatarColorHex", "visibility", "createdAt", "updatedAt"]
+    },
+    "VideoPost": {
+      "title": "VideoPost",
+      "description": "Short-form vertical video or photo post metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Creator UID" },
+        "authorUsername": { "type": "string", "description": "Creator handle" },
+        "authorDisplayName": { "type": "string", "description": "Creator display name" },
+        "authorColorHex": { "type": "string", "description": "Creator avatar hex" },
+        "videoUri": { "type": "string", "description": "Playback or image URI for the post" },
+        "mediaType": { "type": "string", "enum": ["video", "image"], "description": "Media type of the post" },
+        "caption": { "type": "string", "description": "Post caption with hashtags (0-150 chars)" },
+        "tags": { "type": "array", "description": "Extracted lowercase hashtags (max 10)" },
+        "visibility": { "type": "string", "enum": ["public"], "description": "Visibility scope" },
+        "likesCount": { "type": "integer", "description": "Total like count" },
+        "commentsCount": { "type": "integer", "description": "Total comment count" },
+        "sharesCount": { "type": "integer", "description": "Total share count" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId", "authorUsername", "authorDisplayName", "authorColorHex",
+        "videoUri", "caption", "tags", "visibility",
+        "likesCount", "commentsCount", "sharesCount", "createdAt", "updatedAt"
+      ]
+    },
+    "VideoComment": {
+      "title": "VideoComment",
+      "description": "Public comment on a video.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string", "description": "Target video ID" },
+        "userId": { "type": "string", "description": "Author UID" },
+        "authorUsername": { "type": "string", "description": "Author handle" },
+        "authorColorHex": { "type": "string", "description": "Author avatar hex" },
+        "text": { "type": "string", "description": "Comment body (1-200 chars)" },
+        "visibility": { "type": "string", "enum": ["public"], "description": "Visibility scope" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" }
+      },
+      "required": ["videoId", "userId", "authorUsername", "authorColorHex", "text", "visibility", "createdAt"]
+    },
+    "UserLike": {
+      "title": "UserLike",
+      "description": "Tracks a video liked by the signed-in user.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string", "description": "Liked video ID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["videoId", "createdAt"]
+    },
+    "UserFollow": {
+      "title": "UserFollow",
+      "description": "Tracks a creator followed by the signed-in user.",
+      "type": "object",
+      "properties": {
+        "targetUserId": { "type": "string", "description": "Followed creator ID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["targetUserId", "createdAt"]
+    },
+    "CreatorNotification": {
+      "title": "CreatorNotification",
+      "description": "Real-time notification for follow events and new posts by followed creators.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "description": "Recipient user UID" },
+        "actorId": { "type": "string", "description": "Sender user UID" },
+        "actorUsername": { "type": "string", "description": "Sender username" },
+        "actorDisplayName": { "type": "string", "description": "Sender display name" },
+        "actorColorHex": { "type": "string", "description": "Sender avatar hex" },
+        "actorAvatarUri": { "type": "string", "description": "Optional sender avatar URI" },
+        "type": { "type": "string", "enum": ["follow", "post"], "description": "Notification type" },
+        "targetId": { "type": "string", "description": "Actor UID or Video ID" },
+        "previewText": { "type": "string", "description": "Short message preview" },
+        "read": { "type": "boolean", "description": "Whether recipient opened it" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["recipientId", "actorId", "actorUsername", "actorDisplayName", "actorColorHex", "type", "targetId", "previewText", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/CreatorProfile" },
+      "description": "Public creator profiles keyed by Firebase Auth UID."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoPost" },
+      "description": "Published Ngoni short-form video and photo posts."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/VideoComment" },
+      "description": "Comments attached to Ngoni posts."
+    },
+    "/users/{userId}/likes/{videoId}": {
+      "schema": { "$ref": "#/entities/UserLike" },
+      "description": "Posts liked by a specific user."
+    },
+    "/users/{userId}/follows/{targetUserId}": {
+      "schema": { "$ref": "#/entities/UserFollow" },
+      "description": "Creators followed by a specific user."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/CreatorNotification" },
+      "description": "Notifications delivered to a specific user."
+    }
+  }
+}
